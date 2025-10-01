@@ -3,7 +3,7 @@ import mysql from "mysql2/promise";
 export const conexion = mysql.createPool({
   host: "localhost",
   user: "root",
-  password: "",
+  password: "123",
   database: "pruebaincidencias",
   port: 3306,
   multipleStatements: false,

@@ -110,13 +110,13 @@
       </div>
     </div>
   </div>
-</template>
+</template>     
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import "../firebase/config.js";
+import "../firebase/config.ts";
 
 const correo = ref("");
 const clave = ref("");

@@ -15,7 +15,7 @@ import {
   sendPasswordResetEmail,
   fetchSignInMethodsForEmail,
 } from "firebase/auth";
-import app from "../firebase/config.js";
+import app from "../firebase/config";
 
 const db = getFirestore(app);
 const auth = getAuth(app);

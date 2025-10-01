@@ -1,0 +1,255 @@
+-- Crear la base de datos a
+CREATE DATABASE PruebaIncidencias;
+USE PruebaIncidencias;
+
+-- Tabla departamento
+CREATE TABLE departamento (
+    ID_departamento INT PRIMARY KEY AUTO_INCREMENT,
+    nombreDep VARCHAR(100)
+);
+
+-- Tabla edificio
+CREATE TABLE edificio (
+    ID_edificio INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    ID_departamento INT NOT NULL, 
+    FOREIGN KEY (ID_departamento) REFERENCES departamento(ID_departamento)
+);
+
+-- Tabla aula
+CREATE TABLE aula (
+    ID_aula INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    ID_edificio INT NOT NULL,
+    encargado VARCHAR(100) DEFAULT NULL,
+    descripcion TEXT NOT NULL,
+    FOREIGN KEY (ID_edificio) REFERENCES edificio(ID_edificio)
+);
+
+-- Tabla usuario
+CREATE TABLE usuario (
+    ID_usuario INT PRIMARY KEY AUTO_INCREMENT,
+    Nombre VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    TipoUsuario ENUM('Estudiante', 'Profesor', 'Secretaria', 'Administrativo') NOT NULL
+);
+
+-- Tabla tecnicos
+CREATE TABLE tecnicos (
+    ID_tecnico INT PRIMARY KEY AUTO_INCREMENT,
+    Nombre VARCHAR(100) NOT NULL,
+    Especialidad ENUM('Redes','Hardware','Software','Telefonia') NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    Calificacion DECIMAL(3, 2) NOT NULL
+);
+
+
+
+
+-- Tabla almacenamiento
+CREATE TABLE almacenamiento (
+    ID_almacenamiento INT PRIMARY KEY AUTO_INCREMENT,
+    Tamaño INT NOT NULL,
+    Tipo ENUM ('HDD', 'SSD'),
+    Marca VARCHAR(50),
+    estado ENUM('instalado', 'en_almacen') NOT NULL DEFAULT 'en_almacen'
+);
+
+-- Tabla cpu
+CREATE TABLE cpu (
+    ID_cpu INT PRIMARY KEY AUTO_INCREMENT,
+    Marca ENUM ('intel', 'AMD'),
+    Velocidad VARCHAR(50),
+    estado ENUM('instalado', 'en_almacen') NOT NULL DEFAULT 'en_almacen'
+);
+
+-- Tabla gpu
+CREATE TABLE gpu (
+    ID_gpu INT PRIMARY KEY AUTO_INCREMENT,
+    Marca VARCHAR(50),
+    Modelo VARCHAR(50),
+    estado ENUM('instalado', 'en_almacen') NOT NULL DEFAULT 'en_almacen'
+);
+
+-- Tabla ram
+CREATE TABLE ram (
+    ID_ram INT PRIMARY KEY AUTO_INCREMENT,
+    Tipo ENUM('DDR3', 'DDR4', 'DDR5'),
+    Tamaño INT NOT NULL,
+    Marca VARCHAR(50),
+    Velocidad VARCHAR(50),
+    estado ENUM('instalado', 'en_almacen') NOT NULL DEFAULT 'en_almacen'
+);
+
+-- Tabla fuente_poder
+CREATE TABLE fuente_poder (
+    ID_fuente_poder INT PRIMARY KEY AUTO_INCREMENT,
+    Potencia VARCHAR(50),
+    Marca VARCHAR(50),
+    estado ENUM('instalado', 'en_almacen') NOT NULL DEFAULT 'en_almacen'
+);
+
+-- Tabla placa_madre
+CREATE TABLE placa_madre (
+    ID_placa_madre INT PRIMARY KEY AUTO_INCREMENT,
+    Tamaño INT NOT NULL,
+    Marca VARCHAR(50),
+    Modelo VARCHAR(50),
+    estado ENUM('instalado', 'en_almacen') NOT NULL DEFAULT 'en_almacen'
+);
+
+-- Tabla computadora
+CREATE TABLE computadora (
+    ID_computadora INT PRIMARY KEY AUTO_INCREMENT,
+    ID_almacenamiento INT NOT NULL,
+    ID_cpu INT NOT NULL,
+    ID_gpu INT NOT NULL,
+    ID_ram INT NOT NULL,
+    ID_fuente_poder INT NOT NULL,
+    ID_placa_madre INT NOT NULL,
+    Tipo ENUM('Computadora') NOT NULL DEFAULT 'Computadora',
+    Nombre VARCHAR(100) NOT NULL,
+    Descripcion TEXT NOT NULL,
+    ID_edificio INT NOT NULL,
+    ID_aula INT NOT NULL,
+    Estado ENUM('operativo', 'en mantenimiento', 'fuera de servicio') NOT NULL,
+    Fecha_instalacion DATE NOT NULL,
+    Fecha_ultimo_mantenimiento DATE NOT NULL,
+    SistemaOperativo VARCHAR(50),
+    FOREIGN KEY (ID_almacenamiento) REFERENCES almacenamiento(ID_almacenamiento),
+    FOREIGN KEY (ID_cpu) REFERENCES cpu(ID_cpu),
+    FOREIGN KEY (ID_gpu) REFERENCES gpu(ID_gpu),
+    FOREIGN KEY (ID_ram) REFERENCES ram(ID_ram),
+    FOREIGN KEY (ID_fuente_poder) REFERENCES fuente_poder(ID_fuente_poder),
+    FOREIGN KEY (ID_placa_madre) REFERENCES placa_madre(ID_placa_madre),
+    FOREIGN KEY (ID_edificio) REFERENCES edificio(ID_edificio),
+    FOREIGN KEY (ID_aula) REFERENCES aula(ID_aula)
+);
+
+-- Tabla Solicitudes
+CREATE TABLE solicitud (
+    ID_solicitud INT PRIMARY KEY AUTO_INCREMENT,
+    RFC_Tecnico VARCHAR(13) NOT NULL,
+    Estado ENUM('Pendiente', 'Aceptada', 'Rechazada') NOT NULL DEFAULT 'Pendiente',
+    Descripcion TEXT NOT NULL,
+    ID_tecnico INT NOT NULL,
+    FOREIGN KEY (ID_tecnico) REFERENCES tecnicos(ID_tecnico)
+);
+
+    
+-- Para almacenamiento
+ALTER TABLE almacenamiento ADD COLUMN ID_computadora_instalado INT DEFAULT NULL;
+ALTER TABLE almacenamiento ADD CONSTRAINT fk_almacenamiento_computadora FOREIGN KEY (ID_computadora_instalado) REFERENCES computadora(ID_computadora) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Para cpu
+ALTER TABLE cpu ADD COLUMN ID_computadora_instalado INT DEFAULT NULL;
+ALTER TABLE cpu ADD CONSTRAINT fk_cpu_computadora FOREIGN KEY (ID_computadora_instalado) REFERENCES computadora(ID_computadora) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Para gpu
+ALTER TABLE gpu ADD COLUMN ID_computadora_instalado INT DEFAULT NULL;
+ALTER TABLE gpu ADD CONSTRAINT fk_gpu_computadora FOREIGN KEY (ID_computadora_instalado) REFERENCES computadora(ID_computadora) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Para ram
+ALTER TABLE ram ADD COLUMN ID_computadora_instalado INT DEFAULT NULL;
+ALTER TABLE ram ADD CONSTRAINT fk_ram_computadora FOREIGN KEY (ID_computadora_instalado) REFERENCES computadora(ID_computadora) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Para fuente_poder
+ALTER TABLE fuente_poder ADD COLUMN ID_computadora_instalado INT DEFAULT NULL;
+ALTER TABLE fuente_poder ADD CONSTRAINT fk_fuente_poder_computadora FOREIGN KEY (ID_computadora_instalado) REFERENCES computadora(ID_computadora) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Para placa_madre
+ALTER TABLE placa_madre ADD COLUMN ID_computadora_instalado INT DEFAULT NULL;
+ALTER TABLE placa_madre ADD CONSTRAINT fk_placa_madre_computadora FOREIGN KEY (ID_computadora_instalado) REFERENCES computadora(ID_computadora) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Tabla impresora
+CREATE TABLE impresora (
+    ID_impresora INT PRIMARY KEY AUTO_INCREMENT,
+    Tipo ENUM('Impresora') NOT NULL DEFAULT 'Impresora',
+    Nombre VARCHAR(100) NOT NULL,
+    Descripcion TEXT NOT NULL,
+    ID_edificio INT NOT NULL,
+    ID_aula INT NOT NULL,
+    Estado ENUM('operativo', 'en mantenimiento', 'fuera de servicio') NOT NULL,
+    Fecha_instalacion DATE NOT NULL,
+    Fecha_ultimo_mantenimiento DATE NOT NULL,
+    Marca VARCHAR(50),
+    Modelo VARCHAR(50),
+    FOREIGN KEY (ID_edificio) REFERENCES edificio(ID_edificio),
+    FOREIGN KEY (ID_aula) REFERENCES aula(ID_aula)
+);
+
+-- Tabla proyector
+CREATE TABLE proyector (
+    ID_proyector INT PRIMARY KEY AUTO_INCREMENT,
+    Tipo ENUM('Proyector') NOT NULL DEFAULT 'Proyector',
+    Nombre VARCHAR(100) NOT NULL,
+    Descripcion TEXT NOT NULL,
+    ID_edificio INT NOT NULL,
+    ID_aula INT NOT NULL,
+    Estado ENUM('operativo', 'en mantenimiento', 'fuera de servicio') NOT NULL,
+    Fecha_instalacion DATE NOT NULL,
+    Fecha_ultimo_mantenimiento DATE NOT NULL,
+    Vida_util_lente INT,
+    Tipo_puerto VARCHAR(50),
+    Lumens INT NOT NULL,
+    Marca VARCHAR(50),
+    Modelo VARCHAR(50),
+    FOREIGN KEY (ID_edificio) REFERENCES edificio(ID_edificio),
+    FOREIGN KEY (ID_aula) REFERENCES aula(ID_aula)
+);
+
+-- Tabla Problemas
+CREATE TABLE problemas (
+    id_problema INT PRIMARY KEY AUTO_INCREMENT,
+    error_conocido VARCHAR(255) NOT NULL,
+    estatus ENUM('pendiente', 'solucionado') NOT NULL DEFAULT 'pendiente',
+    id_departamento INT NOT NULL,
+    fecha_solicitud DATE NOT NULL DEFAULT (CURRENT_DATE),
+    fecha_terminacion DATE NULL DEFAULT NULL,
+    solucion VARCHAR(255),
+    FOREIGN KEY (id_departamento) REFERENCES departamento(ID_departamento)
+);
+
+-- Tabla incidencias
+CREATE TABLE incidencias (
+    ID_Incidencia INT PRIMARY KEY AUTO_INCREMENT,
+    Titulo VARCHAR(100) NOT NULL,
+    categoria ENUM('redes', 'hardware', 'software', 'telefonia') NULL,
+    Descripcion TEXT NOT NULL,
+    ID_edificio INT NOT NULL,
+    Fecha_inicio DATE NOT NULL,
+    Fecha_finalizacion DATE DEFAULT NULL,
+    Tipo ENUM('Computadora', 'Proyector', 'Impresora') NOT NULL,
+    ID_Computadora INT DEFAULT NULL,
+    ID_Proyector INT DEFAULT NULL,
+    ID_Impresora INT DEFAULT NULL,
+    ID_usuario INT NOT NULL,
+    ID_aula INT NOT NULL,
+    ID_tecnico INT DEFAULT NULL,
+    ID_problema INT DEFAULT NULL,
+    Prioridad ENUM('Baja','Media','Alta') DEFAULT NULL,
+    Estado ENUM('Pendiente','En Proceso','Completada') NOT NULL DEFAULT 'Pendiente',
+    Evaluacion DECIMAL(3, 2) DEFAULT NULL,
+    FOREIGN KEY (ID_edificio) REFERENCES edificio(ID_edificio),
+    FOREIGN KEY (ID_Computadora) REFERENCES computadora(ID_computadora),
+    FOREIGN KEY (ID_Proyector) REFERENCES proyector(ID_proyector),
+    FOREIGN KEY (ID_Impresora) REFERENCES impresora(ID_impresora),
+    FOREIGN KEY (ID_usuario) REFERENCES usuario(ID_usuario),
+    FOREIGN KEY (ID_aula) REFERENCES aula(ID_aula),
+    FOREIGN KEY (ID_tecnico) REFERENCES tecnicos(ID_tecnico),
+    FOREIGN KEY (ID_problema) REFERENCES problemas(id_problema)
+);
+
+-- Tabla reporte
+CREATE TABLE reporte (
+    ID_reporte INT PRIMARY KEY AUTO_INCREMENT,
+    fecha_generacion DATE NOT NULL,
+    ID_tecnico INT NOT NULL,
+    estado ENUM('Pendiente', 'En Proceso', 'Resuelto') NOT NULL,
+    descripcion TEXT NOT NULL,
+    fecha_resolucion DATETIME NOT NULL,
+    comentarios TEXT NOT NULL,
+    ID_Incidencia INT NOT NULL,
+    FOREIGN KEY (ID_tecnico) REFERENCES tecnicos(ID_tecnico),
+    FOREIGN KEY (ID_Incidencia) REFERENCES incidencias(ID_Incidencia)
+);
